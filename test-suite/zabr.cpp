@@ -232,13 +232,20 @@ BOOST_AUTO_TEST_CASE(testZabrIgnoresAdditionalParameters) {
         QL_CHECK_CLOSE_FRACTION(weights[i], reference[i], 1e-12);
 }
 
-BOOST_AUTO_TEST_CASE(testZabrCustomVegaWeights) {
-    BOOST_TEST_MESSAGE("Testing custom four-argument ZABR weights with normal quotes...");
+namespace {
 
     struct EqualWeights : QuantLib::detail::ZabrSpecs<ZabrShortMaturityLognormal> {
         using ZabrSpecs::weight;
         Real weight(Real, Real, Real, const std::vector<Real>&) { return 1.0; }
     };
+
+    // This class uses the four-argument weight on purpose.
+    constexpr void warnOldWeight(const EqualWeights&) {}
+
+}
+
+BOOST_AUTO_TEST_CASE(testZabrCustomVegaWeights) {
+    BOOST_TEST_MESSAGE("Testing custom four-argument ZABR weights with normal quotes...");
 
     const std::vector<Volatility> vols = {0.0085, 0.0082, 0.0080, 0.0081, 0.0083};
     const auto weights = zabrWeights<EqualWeights>(vols, Normal, {});

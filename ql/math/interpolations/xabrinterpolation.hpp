@@ -56,6 +56,15 @@ namespace QuantLib::detail {
 template <typename Model>
 struct WeightTakesVolatilityType : std::false_type {};
 
+/*! \deprecated Use the weight() overload taking a VolatilityType.
+                This helper will be removed with the four-argument call,
+                deprecated in version 1.45.
+*/
+template <typename Model>
+[[deprecated("define a weight() overload taking a VolatilityType and specialize "
+             "detail::WeightTakesVolatilityType for your class as std::true_type")]]
+constexpr void warnOldWeight(const Model&) {}
+
 template <typename Model> class XABRCoeffHolder {
   public:
     XABRCoeffHolder(const Time t,
@@ -165,12 +174,14 @@ class XABRInterpolationImpl final : public Interpolation::templateImpl<I1, I2>,
             Real weightsSum = 0.0;
             for (; x != this->xEnd_; ++x, ++y) {
                 Real stdDev = std::sqrt((*y) * (*y) * this->t_);
-                if constexpr (WeightTakesVolatilityType<Model>::value)
+                if constexpr (WeightTakesVolatilityType<Model>::value) {
                     this->weights_.push_back(Model().weight(
                         *x, this->forward_, stdDev, volatilityType_, this->addParams_));
-                else
+                } else {
+                    warnOldWeight(Model());
                     this->weights_.push_back(Model().weight(
                         *x, this->forward_, stdDev, this->addParams_));
+                }
                 weightsSum += this->weights_.back();
             }
             // weight normalization

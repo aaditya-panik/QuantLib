@@ -1719,17 +1719,27 @@ BOOST_AUTO_TEST_CASE(testSabrLognormalVegaWeights) {
     }
 }
 
-BOOST_AUTO_TEST_CASE(testSabrCustomVegaWeights) {
-    BOOST_TEST_MESSAGE("Testing custom SABR weights with and without volatility type opt-in...");
+namespace {
 
     struct EqualWeights : QuantLib::detail::SABRSpecs {
         Real weight(Real, Real, Real, const std::vector<Real>&) { return 1.0; }
     };
 
+    // This class uses the four-argument weight on purpose.
+    constexpr void warnOldWeight(const EqualWeights&) {}
+
     struct EqualWeightsWithUsing : QuantLib::detail::SABRSpecs {
         using SABRSpecs::weight;
         Real weight(Real, Real, Real, const std::vector<Real>&) { return 1.0; }
     };
+
+    // This class uses the four-argument weight on purpose.
+    constexpr void warnOldWeight(const EqualWeightsWithUsing&) {}
+
+}
+
+BOOST_AUTO_TEST_CASE(testSabrCustomVegaWeights) {
+    BOOST_TEST_MESSAGE("Testing custom SABR weights with and without volatility type opt-in...");
 
     const SabrVegaData data;
     auto check = [&](auto specs, const std::vector<Real>& vegas) {

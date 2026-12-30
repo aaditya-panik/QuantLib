@@ -177,9 +177,24 @@ struct NoArbSabrSpecs {
                        (std::atan(x[3]) + M_PI / 2.0) / M_PI;
         return y;
     }
-    Real weight(const Real strike, const Real forward, const Real stdDev,
-                const std::vector<Real> &addParams) {
+    Real weight(Real strike, Real forward, Real stdDev, VolatilityType volatilityType,
+                const std::vector<Real>&) {
+        if (volatilityType == Normal)
+            return bachelierBlackFormulaStdDevDerivative(strike, forward, stdDev);
         return blackFormulaStdDevDerivative(strike, forward, stdDev, 1.0);
+    }
+    /*! \deprecated Direct callers should use the weight() overload taking a VolatilityType.
+                    If your class inherits the four-argument weight() from NoArbSabrSpecs unchanged,
+                    specialize detail::WeightTakesVolatilityType for your class as std::true_type
+                    to enable normal vega weighting.
+                    Deprecated in version 1.45.
+    */
+    [[deprecated("Use the weight() overload taking a VolatilityType. If your class inherits "
+                 "the four-argument weight() from NoArbSabrSpecs unchanged, specialize "
+                 "detail::WeightTakesVolatilityType for your class as std::true_type "
+                 "to enable normal vega weighting.")]]
+    Real weight(Real strike, Real forward, Real stdDev, const std::vector<Real>& addParams) {
+        return weight(strike, forward, stdDev, ShiftedLognormal, addParams);
     }
     typedef NoArbSabrWrapper type;
     ext::shared_ptr<type> instance(const Time t, const Real &forward,
@@ -188,6 +203,9 @@ struct NoArbSabrSpecs {
         return ext::make_shared<type>(t, forward, params);
     }
 };
+
+template <>
+struct WeightTakesVolatilityType<NoArbSabrSpecs> : std::true_type {};
 }
 
 //! no arbitrage sabr smile interpolation between discrete volatility points.
