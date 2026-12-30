@@ -14,12 +14,14 @@ The following features are deprecated and will be removed in a future release
 - The `JointStochasticProcess` class; for Heston-Hull-White models, see
   `HybridHestonHullWhiteProcess`; otherwise, implement a purpose-built
   `StochasticProcess`.
-- The four-argument overloads of `detail::SABRSpecs::weight` and
-  `detail::ZabrSpecs::weight`. Direct callers should pass a `VolatilityType`
-  before the additional model parameters. If your class inherits the
-  four-argument `weight()` unchanged from either class, specialize
-  `detail::WeightTakesVolatilityType` for your class as `std::true_type`.
-  Otherwise, calibration still uses lognormal vega for normal quotes.
+- The four-argument overloads of `detail::SABRSpecs::weight`,
+  `detail::ZabrSpecs::weight`, `detail::SviSpecs::weight` and
+  `detail::NoArbSabrSpecs::weight`. Direct callers should pass a
+  `VolatilityType` before the additional model parameters. If your
+  `Specs` class defines its own four-argument `weight()`, add the new
+  overload. Whether you define or inherit the new overload, specialize
+  `detail::WeightTakesVolatilityType` for your class as `std::true_type`
+  so calibration passes the volatility type to `weight()`.
 
 Changes for QuantLib 1.44
 =========================
